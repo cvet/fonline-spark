@@ -1,3 +1,6 @@
+> **FOnline fork.** This repository is not the original SPARK. The original is no longer developed, and this fork removes its global state for per-system contexts.
+> Base: fredakilla/SPARK `ff3e1c8`. Reason, differences and known issues: [FONLINE_FORK.md](FONLINE_FORK.md).
+
 SPARK Particle Engine
 =====================
 
