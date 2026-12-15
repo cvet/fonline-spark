@@ -37,6 +37,8 @@ namespace SPK
 		static  Ref<RandomInterpolator<T> > create(const T& minBirthValue,const T& maxBirthValue,const T& minDeathValue,const T& maxDeathValue);
 
 		void setValues(const T& minBirthValue,const T& maxBirthValue,const T& minDeathValue,const T& maxDeathValue);
+		void setBirthValues(const T& minBirthValue, const T& maxBirthValue);
+		void setDeathValues(const T& minDeathValue, const T& maxDeathValue);
 
 		const T& getMinBirthValue() const;
 		const T& getMaxBirthValue() const;
@@ -59,13 +61,13 @@ namespace SPK
 		T minDeathValue;
 		T maxDeathValue;
 
-		RandomInterpolator<T>(
+		RandomInterpolator(
 			const T& minBirthValue = T(),
 			const T& maxBirthValue = T(),
 			const T& minDeathValue = T(),
 			const T& maxDeathValue = T());
 
-		RandomInterpolator<T>(const RandomInterpolator<T>& interpolator);
+		RandomInterpolator(const RandomInterpolator<T>& interpolator);
 
         virtual void createData(DataSet& dataSet,const Group& group) const override;
 
@@ -118,6 +120,20 @@ namespace SPK
 	}
 
 	template<typename T>
+	void RandomInterpolator<T>::setBirthValues(const T& minBirthValue, const T& maxBirthValue)
+	{
+		this->minBirthValue = minBirthValue;
+		this->maxBirthValue = maxBirthValue;
+	}
+
+	template<typename T>
+	void RandomInterpolator<T>::setDeathValues(const T& minDeathValue, const T& maxDeathValue)
+	{
+		this->minDeathValue = minDeathValue;
+		this->maxDeathValue = maxDeathValue;
+	}
+
+	template<typename T>
 	inline const T& RandomInterpolator<T>::getMinBirthValue() const
 	{
 		return minBirthValue;
@@ -154,8 +170,8 @@ namespace SPK
 		// Inits the newly created data
 		for (size_t i = 0; i < group.getNbParticles(); ++i)
 		{
-			(*birthValuesDataPtr)[i] = SPK_RANDOM(minBirthValue,maxBirthValue);
-			(*deathValuesDataPtr)[i] = SPK_RANDOM(minDeathValue,maxDeathValue);
+			(*birthValuesDataPtr)[i] = SPK_RANDOM(this->getContext(),minBirthValue,maxBirthValue);
+			(*deathValuesDataPtr)[i] = SPK_RANDOM(this->getContext(),minDeathValue,maxDeathValue);
 		}
 	}
 
@@ -176,8 +192,8 @@ namespace SPK
 	void RandomInterpolator<T>::init(T& data,Particle& particle,DataSet* dataSet) const
 	{
 		size_t index = particle.getIndex();
-		data = SPK_GET_DATA(ArrayData<T>,dataSet,BIRTH_VALUE_DATA_INDEX)[index] = SPK_RANDOM(minBirthValue,maxBirthValue);
-		SPK_GET_DATA(ArrayData<T>,dataSet,DEATH_VALUE_DATA_INDEX)[index] = SPK_RANDOM(minDeathValue,maxDeathValue);
+		data = SPK_GET_DATA(ArrayData<T>,dataSet,BIRTH_VALUE_DATA_INDEX)[index] = SPK_RANDOM(this->getContext(),minBirthValue,maxBirthValue);
+		SPK_GET_DATA(ArrayData<T>,dataSet,DEATH_VALUE_DATA_INDEX)[index] = SPK_RANDOM(this->getContext(),minDeathValue,maxDeathValue);
 	}
 
 	template<typename T>

@@ -30,13 +30,6 @@ namespace SPK
 	class Group;
 	class Vector3D;
 
-	enum BlendMode
-	{
-		BLEND_MODE_NONE,
-		BLEND_MODE_ALPHA,
-		BLEND_MODE_ADD,
-	};
-
 	enum RenderingOption
 	{
 		RENDERING_OPTION_ALPHA_TEST = 1 << 0,
@@ -59,7 +52,8 @@ namespace SPK
 	SPK_START_DESCRIPTION
 	SPK_PARENT_ATTRIBUTES(SPKObject)
 	SPK_ATTRIBUTE("active",ATTRIBUTE_TYPE_BOOL)
-	SPK_ATTRIBUTE("rendering options",ATTRIBUTE_TYPE_INT32)
+	SPK_ATTRIBUTE("alpha test", ATTRIBUTE_TYPE_BOOL)
+	SPK_ATTRIBUTE("depth write", ATTRIBUTE_TYPE_BOOL)
 	SPK_ATTRIBUTE("alpha threshold",ATTRIBUTE_TYPE_FLOAT)
 	SPK_END_DESCRIPTION
 
@@ -75,38 +69,13 @@ namespace SPK
 		// Setters //
 		/////////////
 
-		/**
-		* Specifies whether to use shader or not if possible
-		* @param hint : the shader hint
-		*/
-		static  void useShaderHint(ShaderHint hint);
-
-		/**
-		* Specifies whether to use vbo to transfer data to GPU if possible
-		* @param hint : the vbo hint
-		*/
-		static  void useVBOHint(bool hint);
-
 		virtual  void enableRenderingOption(RenderingOption option,bool enable);
 		virtual  void setAlphaTestThreshold(float alphaThreshold);
 		void setActive(bool active);
-		virtual void setBlendMode(BlendMode blendMode) = 0;
 		
 		/////////////
 		// Getters //
 		/////////////
-
-		/**
-		* Gets the shader hint
-		* @return : the shader hint
-		*/
-		static ShaderHint getShaderHint();
-
-		/**
-		* Gets the vbo hint
-		* @return : the vbo hint
-		*/
-		static bool getVBOHint();
 
 		virtual  bool isRenderingOptionEnabled(RenderingOption option) const;
 		virtual  float getAlphaTestThreshold() const;
@@ -120,11 +89,10 @@ namespace SPK
 
 		Renderer(bool NEEDS_DATASET);
 
-	private :
+		void innerImport(const IO::Descriptor& descriptor) override;
+		void innerExport(IO::Descriptor& descriptor) const override;
 
-		// Rendering hints
-		static ShaderHint shaderHint;
-		static bool vboHint;
+	private :
 
 		bool active;
 
@@ -136,7 +104,7 @@ namespace SPK
 		virtual  void init(const Particle& particle,DataSet* dataSet) const {};
 		virtual  void update(const Group& group,DataSet* dataSet) const {};
 
-		virtual void render(const Group& group,const DataSet* dataSet,RenderBuffer* renderBuffer) const = 0;
+		virtual void render(const Group& group,const DataSet* dataSet,RenderBuffer* renderBuffer) = 0;
 		virtual void computeAABB(Vector3D& AABBMin,Vector3D& AABBMax,const Group& group,const DataSet* dataSet) const = 0;
 	};
 
@@ -164,16 +132,6 @@ namespace SPK
 	inline void Renderer::setActive(bool active)
 	{
 		this->active = active;
-	}
-
-	inline ShaderHint Renderer::getShaderHint()
-	{
-		return shaderHint;
-	}
-
-	inline bool Renderer::getVBOHint()
-	{
-		return vboHint;
 	}
 
 	inline bool Renderer::isRenderingOptionEnabled(RenderingOption option) const

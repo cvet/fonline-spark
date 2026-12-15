@@ -54,14 +54,14 @@ namespace SPK
 	{
 		if (min <= max)
 		{
-			this->minNb = minNb;
-			this->maxNb = maxNb;
+			this->minNb = min;
+			this->maxNb = max;
 		}
 		else
 		{
 			SPK_LOG_WARNING("SpawnParticlesAction::setNb(unsigned int,unsigned int) - min is higher than max - Values are swapped");
-			this->minNb = maxNb;
-			this->maxNb = minNb;
+			this->minNb = max;
+			this->maxNb = min;
 		}
 	}
 
@@ -83,7 +83,7 @@ namespace SPK
 		zone->getTransform().setPosition(particle.position());
 		zone->updateTransform();
 
-		targetGroup->addParticles(SPK_RANDOM(minNb,maxNb + 1),emitter);
+		targetGroup->addParticles(SPK_RANDOM(getContext(),minNb,maxNb + 1),emitter);
 	}
 
 	bool SpawnParticlesAction::checkValidity() const

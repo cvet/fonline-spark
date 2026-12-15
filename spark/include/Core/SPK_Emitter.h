@@ -230,6 +230,7 @@ namespace SPK
 
         virtual void innerImport(const IO::Descriptor& descriptor) override;
         virtual void innerExport(IO::Descriptor& descriptor) const override;
+		virtual void onContextSet() override;
 
 	private :
 
@@ -298,7 +299,7 @@ namespace SPK
 
 	inline void Emitter::resetTank()
 	{
-		currentTank = SPK_RANDOM(minTank,maxTank);
+		currentTank = hasContext() ? SPK_RANDOM(getContext(),minTank,maxTank) : minTank;
 	}
 
 	inline float Emitter::getFlow() const
@@ -356,9 +357,9 @@ namespace SPK
 			{
 				if (nbBorn > static_cast<size_t>(currentTank))
 					nbBorn = currentTank;
-				currentTank -= nbBorn;
+				currentTank -= static_cast<int>(nbBorn);
 			}
-			fraction -= nbBorn;
+			fraction -= static_cast<float>(nbBorn);
 		}
 		else 
 			nbBorn = 0;
@@ -372,7 +373,7 @@ namespace SPK
 
 		if (nb > static_cast<size_t>(currentTank))
 			nb = currentTank;
-		currentTank -= nb;
+		currentTank -= static_cast<int>(nb);
 		return nb;
 	}
 }
