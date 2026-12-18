@@ -41,6 +41,9 @@ git history is the record.
    reading "graph values" twice, an off-by-one in `ActionSet`, `const std::string& path = 0` defaults,
    constructor spellings ill-formed since C++20, big-endian `put32`, warning fixes, CMake minimum
    version range.
+7. **Source encoding.** `SPK_Octree.h` and `SPK_LinearForce.h`, the only Latin-1 files of the core
+   library (`spark/`), are UTF-8 so that compilers reading sources as UTF-8 accept them; their text
+   is unchanged.
 
 The FOnline engine consumes this fork as a trimmed vendored copy (`ThirdParty/spark/` of the engine
 repository, without demos, renderers, docs and the top-level CMake project).
